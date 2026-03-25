@@ -1,0 +1,42 @@
+name: Export Pencil Previews
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'designs/**'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Export Pencil to HTML
+        run: |
+          mkdir -p previews
+          echo "<html><head><meta charset='utf-8'><title>设计预览</title></head><body>" > previews/index.html
+          echo "<h1>Pencil 设计文件预览</h1><ul>" >> previews/index.html
+          
+          for file in designs/*.pencil; do
+            if [ -f "$file" ]; then
+              filename=$(basename "$file" .pencil)
+              echo "<li><a href='$filename.html'>$filename</a></li>" >> previews/index.html
+              
+              # 这里需要 Pencil CLI 导出，暂时生成占位页面
+              echo "<html><body><h1>$filename</h1><p>Pencil 文件: $file</p></body></html>" > "previews/$filename.html"
+            fi
+          done
+          
+          echo "</ul></body></html>" >> previews/index.html
+      
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./previews

@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Pencil 临时文件
+*.tmp
+*.bak
+
+# Node modules（如果用到）
+node_modules/
+
+# 编辑器
+.vscode/
+.idea/
